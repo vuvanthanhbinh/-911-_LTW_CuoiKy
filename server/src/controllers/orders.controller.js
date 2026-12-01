@@ -42,7 +42,7 @@ export const create = async (req, res) => {
     if (!cus) throw httpErr(400, 'Khách hàng không hợp lệ');
     const lines = [], short = [];
     for (const [id, n] of [...merged].sort((x, y) => x[0] - y[0])) { // sắp theo id để tránh deadlock
-      const [hit] = await q("UPDATE products SET stock=stock-:n,updated_at=SYSDATETIMEOFFSET() OUTPUT inserted.price WHERE id=:id AND status=N'active' AND stock>=:n", { id, n }, t);
+      const [hit] = await q("UPDATE products SET stock=stock - :n,updated_at=SYSDATETIMEOFFSET() OUTPUT inserted.price WHERE id=:id AND status=N'active' AND stock>=:n", { id, n }, t);
       if (hit) lines.push({ id, n, price: Number(hit.price) });
       else short.push((await q('SELECT name FROM products WHERE id=:id', { id }, t))[0]?.name || `#${id}`);
     }
